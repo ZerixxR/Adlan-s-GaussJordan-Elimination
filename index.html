@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Visualisasi Penyelesaian Sistem Persamaan Linear Berbasis Metode Matriks</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+        margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* Ganti path/image-file.jpg dengan nama file gambarmu */
+  background: url("background.jpg") no-repeat center center fixed;
+  background-size: cover;
+    }
+    .container {
+      background: #fff;
+      width: 90%;
+      max-width: 900px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    h1 { margin-bottom: 10px; }
+    h2 { margin-top: 30px; }
+    table { margin: 0 auto 15px; border-collapse: collapse; }
+    td { padding: 5px; }
+    input {
+      width: 60px;
+      padding: 5px;
+      text-align: center;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      background: #667eea;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover { background: #5a67d8; }
+    .result {
+      margin-top: 20px;
+      text-align: left;
+      background: #f7f7f7;
+      padding: 15px;
+      border-radius: 8px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Visualisasi Penyelesaian Sistem Persamaan Linear Berbasis Metode Matriks</h1>
+    <p>Menggunakan Metode Matriks, Gauss-Jordan, dan Cramer</p>
+
+    <h2>Input Koefisien</h2>
+    <table>
+      <tr>
+        <td><input id="a11"></td><td>x</td>
+        <td><input id="a12"></td><td>y</td>
+        <td><input id="a13"></td><td>z</td>
+        <td>=</td>
+        <td><input id="b1"></td>
+      </tr>
+      <tr>
+        <td><input id="a21"></td><td>x</td>
+        <td><input id="a22"></td><td>y</td>
+        <td><input id="a23"></td><td>z</td>
+        <td>=</td>
+        <td><input id="b2"></td>
+      </tr>
+      <tr>
+        <td><input id="a31"></td><td>x</td>
+        <td><input id="a32"></td><td>y</td>
+        <td><input id="a33"></td><td>z</td>
+        <td>=</td>
+        <td><input id="b3"></td>
+      </tr>
+    </table>
+
+    <button onclick="gaussJordan()">Gauss-Jordan</button>
+    <button onclick="cramer()">Cramer</button>
+
+    <div id="output" class="result"></div>
+  </div>
+
+  <script>
+    function getVal(id){ return parseFloat(document.getElementById(id).value) || 0; }
+
+    function gaussJordan(){
+      let A = [
+        [getVal('a11'), getVal('a12'), getVal('a13'), getVal('b1')],
+        [getVal('a21'), getVal('a22'), getVal('a23'), getVal('b2')],
+        [getVal('a31'), getVal('a32'), getVal('a33'), getVal('b3')]
+      ];
+      let steps = 'LANGKAH PENYELESAIAN METODE GAUSS-JORDAN\n';
+      steps += 'Matriks Awal (Augmented Matrix):\n';
+      steps += JSON.stringify(A) + '\n\n';
+
+      for(let i=0;i<3;i++){
+        let pivot = A[i][i];
+        steps += `Langkah ${i*2+1}: Menjadikan elemen utama R${i+1}${i+1} = 1 dengan membagi baris ke-${i+1} dengan ${pivot}\n`;
+        for(let j=0;j<4;j++) A[i][j] /= pivot;
+        steps += 'Hasil: ' + JSON.stringify(A) + '\n\n';
+
+        for(let k=0;k<3;k++){
+          if(k!==i){
+            let factor = A[k][i];
+            steps += `Langkah ${i*2+2}: Menghilangkan elemen pada baris ${k+1}, kolom ${i+1} dengan operasi R${k+1} = R${k+1} - (${factor})R${i+1}\n`;
+            for(let j=0;j<4;j++) A[k][j] -= factor * A[i][j];
+            steps += 'Hasil: ' + JSON.stringify(A) + '\n\n';
+          }
+        }
+      }
+
+      steps += 'Matriks Identitas Tercapai, sehingga diperoleh solusi akhir:\n';
+      steps += `x = ${A[0][3]}\n`;
+      steps += `y = ${A[1][3]}\n`;
+      steps += `z = ${A[2][3]}`;
+
+      document.getElementById('output').innerText = steps;
+    }
+
+    function det(m){
+      return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+           - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+           + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+    }
+
+    function cramer(){
+      let A = [
+        [getVal('a11'), getVal('a12'), getVal('a13')],
+        [getVal('a21'), getVal('a22'), getVal('a23')],
+        [getVal('a31'), getVal('a32'), getVal('a33')]
+      ];
+      let B = [getVal('b1'), getVal('b2'), getVal('b3')];
+
+      let D = det(A);
+      let Dx = det([[B[0],A[0][1],A[0][2]],[B[1],A[1][1],A[1][2]],[B[2],A[2][1],A[2][2]]]);
+      let Dy = det([[A[0][0],B[0],A[0][2]],[A[1][0],B[1],A[1][2]],[A[2][0],B[2],A[2][2]]]);
+      let Dz = det([[A[0][0],A[0][1],B[0]],[A[1][0],A[1][1],B[1]],[A[2][0],A[2][1],B[2]]]);
+
+      let result = 'Metode Cramer:\n';
+      result += `D = ${D}\nDx = ${Dx}\nDy = ${Dy}\nDz = ${Dz}\n\n`;
+      result += `Hasil:\n x = ${Dx/D}\n y = ${Dy/D}\n z = ${Dz/D}`;
+
+      document.getElementById('output').innerText = result;
+    }
+  </script>
+</body>
+</html>
